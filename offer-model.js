@@ -17,7 +17,7 @@ function validate(data) {
  if(!data||typeof data!=='object'||Array.isArray(data)||data.v!==1||Object.keys(data).some(k=>!['v','flats'].includes(k))||!Array.isArray(data.flats)||data.flats.length<1||data.flats.length>3)fail('Нужно от одной до трёх квартир');
  const keys=new Set();
  const flats=data.flats.map(r=>{
- if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!['apt','building','area','floor','price','plan','comment'].includes(k)))fail('Неизвестные поля');
+ if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!['apt','building','area','floor','price','plan','comment','planImage'].includes(k)))fail('Неизвестные поля');
  const apt=label(r.apt,20,'Укажите номер квартиры (до 20 символов)');
  const building=label(r.building,20,'Укажите корпус/очередь (до 20 символов)');
  const key=building+'|'+apt;if(keys.has(key))fail('Квартиры не должны повторяться');keys.add(key);
@@ -26,7 +26,9 @@ function validate(data) {
  const price=positive(r.price,1,10000000000,'Цена в рублях: больше нуля');if(!Number.isSafeInteger(price))fail('Цена должна быть целым числом рублей');
  const comment=own(r,'comment')?r.comment:'';
  if(typeof comment!=='string'||comment.length>120||/[\x00-\x1F\x7F<>]/.test(comment)||/@|https?:|(?:\+?\d[\s().-]*){10,}/i.test(comment))fail('Комментарий до 120 символов, без контактов, ссылок и HTML');
- return {apt,building,area,floor,price,plan:plan(r.plan,apt,building),comment:comment.trim()}
+ const record={apt,building,area,floor,price,plan:plan(r.plan,apt,building),comment:comment.trim()};
+ if(own(r,'planImage')&&r.planImage!==''){const image=plan(r.planImage,apt,building);if(image==='example-131'||!/\.(?:png|jpe?g|webp)$/i.test(new URL(image).pathname))fail('Для изображения нужна прямая HTTPS-ссылка на PNG, JPG или WebP с разрешённого домена');record.planImage=image}
+ return record
  });
  return {v:1,flats}
 }
