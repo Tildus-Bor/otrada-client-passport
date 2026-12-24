@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<title>Ваши варианты · Никольский квартал Отрада</title><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<style>
+@font-face{font-family:'Manrope';src:url('assets/fonts/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Inter';src:url('assets/fonts/Inter.ttf') format('truetype');font-weight:100 900;font-display:swap}
+:root{
+  --bg:#F7F5F0; --card:#FFFFFF; --ink:#23332C; --ink2:#4A4331; --gold:#B89B6A; --gold-soft:#E9DFCB;
+  --muted:#6E6A5E; --line:#E6E0D3; --sand:#F1ECE2; --green:#3E6B52; --danger:#9A4A3A;
+  --r:20px; --shadow:0 1px 2px rgba(35,51,44,.04), 0 12px 32px -18px rgba(35,51,44,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter','Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+h1,h2,h3,.display{font-family:'Manrope','Inter',sans-serif;letter-spacing:-.01em}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font:inherit}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 16px}
+.eyebrow{font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.section{padding:28px 0 8px}
+.section h2{font-size:24px;line-height:1.2;margin:6px 0 6px;font-weight:700}
+.section .lead{color:var(--muted);margin:0 0 16px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* header */
+.top{padding:14px 0 22px;background:linear-gradient(180deg,#EFEAE0 0%,var(--bg) 100%)}
+.brandline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:var(--ink2)}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:#E9DFCB;font-size:13px;font-weight:800;letter-spacing:.02em}
+.proto{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.6);white-space:nowrap}
+.manager{display:grid;grid-template-columns:1fr;gap:16px;padding:18px}
+.m-id{display:flex;gap:14px;align-items:center}
+.avatar{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#E9DFCB;display:grid;place-items:center;font-family:'Manrope',sans-serif;font-weight:700;font-size:20px;flex:none;border:2px solid var(--gold-soft)}
+.m-id h1{font-size:21px;margin:0;font-weight:700;line-height:1.2}
+.m-id p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.contacts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, background .12s ease}
+.btn:hover{box-shadow:0 6px 18px -10px rgba(35,51,44,.35)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--ink);color:#F7F5F0;border-color:var(--ink)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.projects{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.proj{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.proj small{font-weight:500;color:var(--muted)}
+.proj .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.hello{margin:18px 2px 0;color:var(--ink2);font-size:15px}
+
+/* apartment */
+.flat{display:grid;grid-template-columns:1fr;overflow:hidden}
+.flat-plan{background:linear-gradient(180deg,#FBFAF7,#F3EFE6);padding:14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.plan-btn{position:relative;border:0;background:#fff;border-radius:16px;padding:8px;cursor:zoom-in;border:1px solid var(--line)}
+.plan-btn img{width:100%;height:auto;border-radius:10px}
+.plan-zoom{position:absolute;right:14px;top:14px;background:rgba(35,51,44,.88);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px;display:flex;gap:6px;align-items:center}
+.plan-zoom svg{width:14px;height:14px}
+.plan-note{font-size:12.5px;color:var(--muted);text-align:center;margin:0}
+.flat-info{padding:18px}
+.flat-info h2{font-size:25px;margin:6px 0 4px;line-height:1.2}
+.flat-sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.price{font-family:'Manrope',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.price-old{color:var(--muted);text-decoration:line-through;font-size:16px;white-space:nowrap}
+.badge-sale{background:var(--gold);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:3px 9px}
+.price-note{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.specs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.spec{background:var(--sand);border-radius:14px;padding:10px 12px}
+.spec span{display:block;font-size:12px;color:var(--muted)}
+.spec b{font-family:'Manrope',sans-serif;font-size:15.5px;font-weight:700}
+.rooms{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;font-size:14px;color:var(--ink2)}
+.rooms li{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0}
+.rooms b{color:var(--ink);font-weight:600;white-space:nowrap}
+.rooms li span{padding-right:8px}
+.links-row{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.links-row a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+
+.calc{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px;background:#FCFBF8}
+.calc h3{margin:0;font-size:16px}
+.calc .tag{display:inline-block;font-size:11.5px;color:var(--ink2);background:var(--gold-soft);border-radius:999px;padding:2px 8px;margin:6px 0 10px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.calc-out{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.calc-out .v{font-family:'Manrope',sans-serif;font-size:24px;font-weight:800}
+.calc small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+
+/* map */
+.map-card{overflow:hidden}
+.map-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:12px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--sand);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--ink2);cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(35,51,44,.15)}
+#map{height:440px;width:100%;background:#E8E4DA}
+.leaflet-container{font-family:'Inter',sans-serif}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 14px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line)}
+.map-legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:16px;height:12px;border-radius:3px;display:inline-block}
+.sw-jk{background:rgba(74,67,49,.25);border:1.5px solid #4A4331}
+.sw-b9{background:rgba(184,155,106,.7);border:2px solid #B89B6A}
+.sw-view{background:rgba(184,155,106,.28);border:1px dashed #B89B6A;border-radius:0 12px 12px 0}
+.chips{display:none;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.chips.on{display:flex}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.routes{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.route{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.route .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-family:'Manrope',sans-serif;flex:none}
+.route b{display:block;font-size:15px}
+.route small{color:var(--muted);font-size:13px}
+.map-src{font-size:12px;color:var(--muted);margin:10px 2px 0}
+.lbl{background:transparent;border:0;box-shadow:none}
+.b-lbl{font-family:'Manrope',sans-serif;font-weight:700;font-size:12px;color:#fff;background:rgba(35,51,44,.78);border-radius:999px;padding:1px 7px;white-space:nowrap;display:inline-block;transform:translate(-50%,-50%)}
+.b-lbl.hot{background:#B89B6A;color:#23332C;font-size:13px;padding:3px 9px;box-shadow:0 2px 8px rgba(0,0,0,.25);border:2px solid #fff}
+.r-lbl{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:5px 9px 5px 5px;box-shadow:0 4px 14px rgba(35,51,44,.25);font-size:12.5px;font-weight:600;color:#23332C;white-space:nowrap;border:1px solid rgba(35,51,44,.08)}
+.r-lbl em{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.r-lbl small{display:block;font-weight:500;color:#6E6A5E;font-size:11.5px}
+.p-lbl{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.94);border-radius:999px;padding:3px 8px 3px 4px;font-size:12px;font-weight:600;color:#23332C;white-space:nowrap;box-shadow:0 2px 8px rgba(35,51,44,.2)}
+.p-lbl i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px;font-weight:700}
+.p-dot{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(35,51,44,.35)}
+.p-lbl{position:absolute;left:0;top:0}
+.home-lbl{transform:translate(-50%,-50%)}
+.v-lbl{display:inline-block;transform:translate(-50%,-120%);background:rgba(35,51,44,.86);color:#F7F5F0;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.jk-lbl{display:inline-block;transform:translate(-50%,-50%);background:#B89B6A;color:#23332C;border:2px solid #fff;border-radius:999px;padding:4px 11px;font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.leaflet-tooltip.b9tip{background:#23332C;color:#F7F5F0;border:0;border-radius:10px;font-weight:600;padding:5px 9px}
+.leaflet-tooltip-top.b9tip::before{border-top-color:#23332C}
+.map-labels-far .bmark{display:none}
+
+/* video */
+.videos{display:grid;grid-template-columns:1fr;gap:14px}
+.video{overflow:hidden}
+.video .media{position:relative;background:#1b2621;aspect-ratio:16/9}
+.video video,.video img{width:100%;height:100%;object-fit:cover}
+.video .body{padding:14px 16px 16px}
+.video h3{margin:0 0 4px;font-size:17px}
+.video p{margin:0;color:var(--muted);font-size:14px}
+.video .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--sand);color:var(--ink2);font-weight:600}
+.play-badge{position:absolute;left:12px;top:12px;background:rgba(35,51,44,.85);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+
+/* checklist */
+.check-card{padding:16px}
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar{flex:1;height:8px;background:var(--sand);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#CDB388);border-radius:999px;transition:width .25s ease}
+.progress b{font-family:'Manrope',sans-serif;font-size:14px;white-space:nowrap}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:#fff;transition:background .15s ease,border-color .15s ease}
+.checks input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid #CFC6B3;flex:none;display:grid;place-items:center;margin-top:1px;background:#fff}
+.box svg{width:15px;height:15px;opacity:0;color:#fff}
+.checks input:checked + .box{background:var(--green);border-color:var(--green)}
+.checks input:checked + .box svg{opacity:1}
+.checks input:focus-visible + .box{outline:3px solid var(--gold-soft)}
+.checks label.done{background:#F4F7F3;border-color:#D5E1D6}
+.checks label.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:#B7C6B8}
+.checks .t{font-size:15px}
+.checks .t b{font-weight:600;margin-right:4px}
+.send{margin-top:14px;display:grid;gap:8px}
+.send .btn{min-height:52px;font-size:16px}
+.send-alt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.saved{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+
+footer{margin-top:28px;padding:22px 0 26px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .f-row{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between}
+
+/* sticky mobile bar */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:rgba(247,245,240,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.dock .in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px}
+.dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border-radius:14px;text-decoration:none;font-size:11.5px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.dock a svg{width:19px;height:19px}
+.dock a.call{background:var(--ink);color:#F7F5F0;border-color:var(--ink)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,28,24,.86);display:none;align-items:center;justify-content:center;z-index:2000;padding:16px}
+.modal.on{display:flex}
+.modal img{max-width:100%;max-height:90vh;background:#fff;border-radius:14px;padding:8px}
+.modal .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:22px;cursor:pointer}
+
+@media (max-width:420px){.rooms{grid-template-columns:1fr}}
+@media (max-width:560px){.r-lbl{font-size:11.5px;padding:4px 8px 4px 4px;gap:5px}.r-lbl em{width:19px;height:19px;font-size:11px}.r-lbl small{font-size:10.5px}}
+@media (min-width:720px){
+  body{padding-bottom:0}
+  .dock{display:none}
+  .wrap{padding:0 28px}
+  .contacts{grid-template-columns:repeat(4,auto);justify-content:start}
+  .manager{grid-template-columns:1fr auto;align-items:center;padding:22px 24px}
+  .section h2{font-size:30px}
+  .videos{grid-template-columns:1fr 1fr}
+  .routes{grid-template-columns:repeat(3,1fr)}
+  #map{height:560px}
+  .send{grid-template-columns:1.4fr 1fr;align-items:start}
+  .send-alt{grid-template-columns:1fr 1fr}
+}
+@media (min-width:960px){
+  .flat{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+  .flat-plan{border-bottom:0;border-right:1px solid var(--line);padding:22px;justify-content:center}
+  .flat-info{padding:26px 28px}
+  .flat-info h2{font-size:30px}
+  .specs{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandline">
+      <div class="brand"><span class="mark">О</span> Отрада Девелопмент</div>
+      <span class="proto">Прототип страницы</span>
+    </div>
+
+    <div class="card manager">
+      <div class="m-id">
+        <div class="avatar" aria-hidden="true">ВЯ</div>
+        <div>
+          <h1>Виталий Яресько</h1>
+          <p>Ваш персональный менеджер, «Отрада Девелопмент»</p>
+        </div>
+      </div>
+      <div class="contacts">
+        <a class="btn btn-primary" href="tel:+79778217855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Позвонить</a>
+        <a class="btn" href="https://t.me/+79778217855" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.6.2 1.4 1.5z"/></svg>Telegram</a>
+        <a class="btn" href="https://wa.me/79778217855" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>WhatsApp</a>
+        <a class="btn" href="mailto:yaresko@otrada-kvartal.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Почта</a>
+      </div>
+    </div>
+
+    <div class="projects">
+      <a class="proj" href="https://nk-otrada.ru" target="_blank" rel="noopener"><span class="dot"></span>Никольский квартал Отрада <small>комфорт-класс</small></a>
+      <a class="proj" href="https://city-otrada.ru" target="_blank" rel="noopener"><span class="dot"></span>Сити квартал Отрада <small>бизнес-класс</small></a>
+    </div>
+    <p class="hello">Здравствуйте! Собрали для вас на одной странице всё, что мы обсуждали на встрече: подборку квартир, расположение квартала, транспорт, видео о квартале и список документов для бронирования.</p>
+  </div>
+</header>
+
+<main>
+  <!-- Квартира -->
+  <section class="section" id="flat"><div class="wrap">
+    <div class="eyebrow">Персональное предложение</div>
+    <h2 id="offerHeading">Ваши варианты квартир</h2>
+    <p class="lead">Сведения и цены на момент подготовки предложения.</p>
+    <p id="offerError" role="alert" hidden></p>
+    <div id="offerCards" style="display:grid;gap:18px"></div>
+  </div></section>
+  <section class="section" id="map-sec">
+    <div class="wrap">
+      <div class="eyebrow">Локация</div>
+      <h2>Локация и транспорт</h2>
+      <p class="lead">Корпус 9 выделен как исходная точка справочных маршрутов. Это общая карта, а не подтверждение расположения выбранных квартир. Контуры домов взяты из OpenStreetMap.</p>
+
+      <div class="card map-card">
+        <div class="map-toolbar">
+          <div class="seg" role="group" aria-label="Режим карты">
+            <button type="button" data-mode="transport" aria-pressed="true">Транспорт (3 маршрута)</button>
+            <button type="button" data-mode="infra" aria-pressed="false">Окружение и инфраструктура</button>
+          </div>
+          <div class="seg" role="group" aria-label="Подложка карты">
+            <button type="button" data-base="scheme" aria-pressed="true">Схема</button>
+            <button type="button" data-base="sat" aria-pressed="false">Спутник</button>
+          </div>
+        </div>
+        <div class="chips" id="chips" aria-label="Фильтры окружения">
+          <button type="button" class="chip" data-cat="nature" aria-pressed="true"><i style="background:#3E6B52"></i>Лесопарк</button>
+          <button type="button" class="chip" data-cat="kids" aria-pressed="true"><i style="background:#C58A3A"></i>Сады и школы</button>
+          <button type="button" class="chip" data-cat="sport" aria-pressed="true"><i style="background:#3F6C8F"></i>Спорт</button>
+          <button type="button" class="chip" data-cat="shop" aria-pressed="true"><i style="background:#8A5A78"></i>Магазины</button>
+        </div>
+        <div id="map" role="application" aria-label="Карта квартала"></div>
+        <div class="map-legend">
+          <span><i class="sw sw-jk"></i>Корпуса квартала (OpenStreetMap)</span>
+          <span><i class="sw sw-b9"></i>Корпус 9 (ориентир маршрутов)</span>
+</div>
+      </div>
+
+      <div class="routes" id="routesList">
+        <div class="card route"><span class="n" style="background:#2F6F8F">1</span><div><b>МЦД D2 «Аникеевка»</b><small>12 мин на маршрутке</small></div></div>
+        <div class="card route"><span class="n" style="background:#7A5C9E">2</span><div><b>МЦД D2 «Опалиха»</b><small>15 мин на маршрутке</small></div></div>
+        <div class="card route"><span class="n" style="background:#B0623A">3</span><div><b>Метро «Изумрудные холмы»</b><small>планируется, 2030 год, 15 мин на маршрутке</small></div></div>
+      </div>
+      <p class="map-src">Линии маршрутов показаны схематично, как направление, а не точный путь маршрутки. Время в пути указано по данным менеджера. Корпуса следующих очередей, которых пока нет в OpenStreetMap, на карте не показаны.</p>
+    </div>
+  </section>
+
+  <!-- Видео -->
+  <section class="section" id="video">
+    <div class="wrap">
+      <div class="eyebrow">Посмотрите</div>
+      <h2>Видео о кварталах Отрада</h2>
+      <p class="lead">Два ролика, которые я отправлял после встречи.</p>
+      <div class="videos">
+        <article class="card video">
+          <div class="media">
+            <video controls preload="metadata" playsinline poster="assets/poster-transport.jpg">
+              <source src="assets/video-transport.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="body">
+            <h3>Транспортная доступность</h3>
+            <p>Маршрутки от квартала до станций МЦД, комментарии представителей округа и застройщика.</p>
+            <div class="meta"><span class="pill">1 мин 26 с</span><span class="pill">со звуком</span></div>
+          </div>
+        </article>
+        <article class="card video">
+          <div class="media">
+            <img src="assets/poster-may2026.jpg" alt="Кадр из видео о ходе строительства: корпуса 8 и 9 Никольского квартала, май 2026" loading="lazy">
+            <span class="play-badge">Видео, май 2026</span>
+          </div>
+          <div class="body">
+            <h3>Никольский квартал: ход строительства</h3>
+            <p>Съёмка с воздуха: корпуса 8 и 9, окружение и виды на лес. Ролик можно запросить у менеджера.</p>
+            <div class="meta"><span class="pill">1 мин 49 с</span><span class="pill">съёмка с дрона</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Чек-лист -->
+  <section class="section" id="booking">
+    <div class="wrap">
+      <div class="eyebrow">Следующий шаг</div>
+      <h2>7 документов для бронирования</h2>
+      <p class="lead">Отмечайте пункты по мере готовности. Отметки сохранятся на этом устройстве, можно вернуться позже.</p>
+      <div class="card check-card">
+        <div class="progress"><div class="bar"><i id="barFill"></i></div><b id="progText">0 из 7 готово</b></div>
+        <ul class="checks" id="checks"></ul>
+        <div class="send">
+          <a class="btn btn-primary" id="sendWa" href="https://wa.me/79778217855" target="_blank" rel="noopener">Отправить документы Виталию</a>
+          <div class="send-alt">
+            <a class="btn" id="sendTg" href="https://t.me/+79778217855" target="_blank" rel="noopener">Telegram</a>
+            <a class="btn" href="tel:+79778217855">Позвонить</a>
+          </div>
+        </div>
+        <p class="saved">Кнопка откроет чат со мной в WhatsApp с готовым сообщением о том, что уже собрано. Сами файлы прикрепите в чате.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-row">
+    <div>Виталий Яресько, персональный менеджер «Отрада Девелопмент»<br>+7 977 821 7855, yaresko@otrada-kvartal.ru</div>
+    <div>Прототип персональной страницы клиента. Цены и условия уточняйте у менеджера.</div>
+  </div>
+</footer>
+
+<nav class="dock" aria-label="Связаться с менеджером">
+  <div class="in">
+    <a class="call" href="tel:+79778217855"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Позвонить</a>
+    <a href="https://wa.me/79778217855" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>WhatsApp</a>
+    <a href="https://t.me/+79778217855" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.6.2 1.4 1.5z"/></svg>Telegram</a>
+    <a href="mailto:yaresko@otrada-kvartal.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Почта</a>
+  </div>
+</nav>
+
+<script src="offer-model.js"></script><script src="offer-view.js"></script><script src="assets/vendor/leaflet.js"></script>
+<script>
+(function(){
+  if(!globalThis.offerSelection)return;
+  /* Чек-лист */
+  var DOCS=[
+    'Паспорт: первый разворот с фото и разворот с последней регистрацией (фото или скан)',
+    'СНИЛС (фото или скан)',
+    'Номер ИНН (номер прописью)',
+    'Номер сотового телефона (на кого оформляется бронирование)',
+    'Электронная почта (на кого оформляется бронирование)',
+    'Официальный статус брака на день бронирования',
+    'Почтовый адрес для корреспонденции (для уведомления застройщиком об окончании строительства и вводе дома в эксплуатацию)'
+  ];
+  var KEY='otrada-offer-v1-booking-'+OtradaOffer.fingerprint(location.hash);
+  var state=[];
+  try{state=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){state=[];}
+  if(!Array.isArray(state))state=[];
+  var ul=document.getElementById('checks');
+  var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+  DOCS.forEach(function(t,idx){
+    var li=document.createElement('li');
+    var lab=document.createElement('label');
+    var inp=document.createElement('input');
+    inp.type='checkbox';inp.checked=!!state[idx];inp.dataset.i=idx;
+    var box=document.createElement('span');box.className='box';box.innerHTML=checkSvg;
+    var tx=document.createElement('span');tx.className='t';tx.innerHTML='<b>'+(idx+1)+'.</b>';
+    tx.appendChild(document.createTextNode(t));
+    lab.appendChild(inp);lab.appendChild(box);lab.appendChild(tx);
+    if(inp.checked)lab.classList.add('done');
+    inp.addEventListener('change',function(){
+      state[idx]=inp.checked;lab.classList.toggle('done',inp.checked);
+      try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+      updateProgress();
+    });
+    li.appendChild(lab);ul.appendChild(li);
+  });
+  function updateProgress(){
+    var done=0;for(var k=0;k<7;k++){if(state[k])done++;}
+    document.getElementById('progText').textContent=done+' из 7 готово';
+    document.getElementById('barFill').style.width=(done/7*100)+'%';
+    var left=[];for(var j=0;j<7;j++){if(!state[j])left.push(j+1);}
+    var msg='Здравствуйте, Виталий! Документы для бронирования выбранного варианта. Готово: '+done+' из 7.'+(left.length?' Осталось подготовить пункты: '+left.join(', ')+'.':' Все пункты готовы, отправляю.');
+    document.getElementById('sendWa').href='https://wa.me/79778217855?text='+encodeURIComponent(msg);
+    document.getElementById('sendTg').href='https://t.me/+79778217855';
+  }
+  updateProgress();
+})();
+</script>
+<script>
+(function(){
+  /* Контуры корпусов: OpenStreetMap, выгрузка Overpass от 22.12.2026 */
+  var BUILDINGS=[{"num":"14","osm":"way/1329434065","poly":[[37.2441779,55.846092],[37.2443277,55.8460369],[37.2441457,55.8458809],[37.2440887,55.8459018],[37.24391,55.8457486],[37.2437365,55.8458124],[37.2439153,55.8459656],[37.2439959,55.845936]]},{"num":"13","osm":"way/1447916655","poly":[[37.2438013,55.8462687],[37.2436154,55.8463381],[37.2433277,55.8460951],[37.2432763,55.8461142],[37.243243,55.8460861],[37.2428273,55.8462413],[37.243167,55.8465282],[37.2429781,55.8465987],[37.2425058,55.8461998],[37.2431188,55.8459711],[37.2431705,55.8460148],[37.2433995,55.8459293]]},{"num":"12","osm":"way/1447916656","poly":[[37.2438664,55.84633],[37.2436886,55.8463964],[37.2440049,55.8466635],[37.2439211,55.8466948],[37.2439544,55.8467229],[37.2435717,55.8468657],[37.2432403,55.8465858],[37.2430512,55.8466563],[37.2435152,55.8470482],[37.2440952,55.8468317],[37.2440435,55.846788],[37.2442967,55.8466935]]},{"num":"11","osm":"way/1447916653","poly":[[37.2424741,55.846676],[37.2422986,55.8465278],[37.2423506,55.8465085],[37.2422204,55.8463984],[37.2414315,55.8466928],[37.2417372,55.846951],[37.2418958,55.8468918],[37.2416948,55.8467221],[37.2421075,55.8465681],[37.2423084,55.8467378]]},{"num":"10","osm":"way/1447916654","poly":[[37.2425982,55.8467666],[37.2424204,55.8468329],[37.2427833,55.8471395],[37.2423492,55.8473015],[37.2420211,55.8470243],[37.2418547,55.8470864],[37.2423032,55.8474653],[37.2430816,55.8471748]]},{"num":"8","osm":"way/1554696551","poly":[[37.2416178,55.8472445],[37.24144,55.8473108],[37.2418029,55.8476174],[37.2413688,55.8477794],[37.2410407,55.8475022],[37.2408743,55.8475643],[37.2413228,55.8479432],[37.2421012,55.8476527]]},{"num":"9","osm":"way/1554696552","poly":[[37.2413917,55.8470441],[37.2410873,55.8467876],[37.2403554,55.8470614],[37.2406594,55.8473175],[37.2408178,55.8472583],[37.2406167,55.8470889],[37.2410291,55.8469346],[37.2412305,55.8471044]]}];
+
+  var JK=[55.84707,37.24090];
+  var map=L.map('map',{scrollWheelZoom:false,zoomControl:true});
+  var scheme=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Снимки: Esri, Maxar, Earthstar Geographics | контуры: &copy; OpenStreetMap'});
+  scheme.addTo(map);
+  var currentBase='scheme';
+
+  function centroid(poly){var x=0,y=0;poly.forEach(function(p){x+=p[0];y+=p[1];});return [y/poly.length,x/poly.length];}
+  var b9=null, bMarkers=[];
+  BUILDINGS.forEach(function(b){
+    var latlngs=b.poly.map(function(p){return [p[1],p[0]];});
+    var hot=b.num==='9';
+    var layer=L.polygon(latlngs,hot?{color:'#B89B6A',weight:3,fillColor:'#D8BE8C',fillOpacity:.75}:{color:'#4A4331',weight:1.5,fillColor:'#4A4331',fillOpacity:.22}).addTo(map);
+    layer.bindTooltip('Корпус '+b.num+(hot?', ориентир маршрутов':''),{direction:'top'});
+    var c=centroid(b.poly);
+    var mk=L.marker(c,{interactive:false,icon:L.divIcon({className:'lbl bmark',html:'<span class="b-lbl'+(hot?' hot':'')+'"'+(hot?' style="transform:translate(-50%,-165%)"':'')+'>'+b.num+'</span>',iconSize:[0,0]})}).addTo(map);
+    bMarkers.push(mk);
+    if(hot)b9=c;
+  });
+
+  /* Маршруты */
+  var routes=[
+    {n:1,name:'МЦД D2 «Аникеевка»',short:'Аникеевка',time:'12 мин на маршрутке',ll:[55.83202,37.22003],color:'#2F6F8F',bend:.18,shift:[0,26],mshift:[-26,32]},
+    {n:2,name:'МЦД D2 «Опалиха»',short:'Опалиха',time:'15 мин на маршрутке',ll:[55.82277,37.24854],color:'#7A5C9E',bend:-.18,shift:[0,26],mshift:[0,30]},
+    {n:3,name:'Метро «Изумрудные холмы», 2030',short:'Изумрудные холмы',time:'план, 15 мин на маршрутке',ll:[55.83414,37.27087],color:'#B0623A',bend:.22,shift:[-96,64],mshift:[24,32]}
+  ];
+  var transportLayer=L.layerGroup();
+  var routeMarkers=[];
+  var routeLines=[];
+  function routeIcon(r){
+    var sh=(map.getSize().x<520 && r.mshift)?r.mshift:r.shift;
+    return L.divIcon({className:'lbl',html:'<span class="r-lbl" style="transform:translate(calc(-50% + '+sh[0]+'px), calc(-50% + '+sh[1]+'px))"><em style="background:'+r.color+'">'+r.n+'</em><span>'+r.short+'<small>'+r.time+'</small></span></span>',iconSize:[0,0]});
+  }
+  function curve(a,b,k){
+    var out=[],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];
+    var cx=mx-dy*k, cy=my+dx*k;
+    for(var t=0;t<=1.0001;t+=0.04){var u=1-t;out.push([u*u*a[0]+2*u*t*cx+t*t*b[0], u*u*a[1]+2*u*t*cy+t*t*b[1]]);}
+    return out;
+  }
+  routes.forEach(function(r){
+    var line=curve(b9,r.ll,r.bend);
+    L.polyline(line,{color:'#fff',weight:7,opacity:.75,interactive:false}).addTo(transportLayer);
+    L.polyline(line,{color:r.color,weight:3.5,opacity:.95,dashArray:'8 7'}).addTo(transportLayer);
+    routeLines.push(line);
+    var rm=L.marker(r.ll,{icon:routeIcon(r)}).addTo(transportLayer).bindTooltip(r.name);
+    routeMarkers.push([rm,r]);
+  });
+
+  /* Окружение */
+  var CATS={nature:'#3E6B52',kids:'#C58A3A',sport:'#3F6C8F',shop:'#8A5A78'};
+  var POIS=[
+    {cat:'nature',name:'Хвойный лес',short:'Лес',ll:[55.84565,37.2385],icon:'Л',dir:'left'},
+    {cat:'nature',name:'Лесопарк и экотропа',short:'Лесопарк',ll:[55.84955,37.2423],icon:'Л',dir:'left',mdir:'top'},
+    {cat:'kids',name:'Школа квартала',short:'Школа',ll:[55.847627,37.243505],icon:'Ш',dir:'right'},
+    {cat:'kids',name:'Детские сады квартала',short:'Детские сады',ll:[55.848041,37.243841],icon:'Д',dir:'top',mdir:'left'},
+    {cat:'kids',name:'Детский клуб «Клёново»',short:'Клуб «Клёново»',ll:[55.84014,37.23617],icon:'Д',dir:'top'},
+    {cat:'sport',name:'Зона отдыха и спорта',short:'Зона спорта',ll:[55.846969,37.239967],icon:'С',dir:'left'},
+    {cat:'sport',name:'«Старт Арена»',short:'«Старт Арена»',ll:[55.83915,37.22678],icon:'С',dir:'left',mdir:'right'},
+    {cat:'shop',name:'ТЦ «Клен»',short:'ТЦ «Клен»',ll:[55.83972,37.23704],icon:'М',dir:'bottom'}
+  ];
+  var infraLayers={};
+  Object.keys(CATS).forEach(function(k){infraLayers[k]=L.layerGroup();});
+  var poiMarkers=[];
+  function poiIcon(p){
+    var mob=map.getSize().x<520, d=(mob&&p.mdir)?p.mdir:(p.dir||'right'), nm=mob?(p.short||p.name):p.name;
+    var t={right:'translate(13px,-50%)',left:'translate(calc(-100% - 13px),-50%)',top:'translate(-50%,calc(-100% - 13px))',bottom:'translate(-50%,13px)'}[d];
+    return L.divIcon({className:'lbl',html:'<span class="p-dot" style="background:'+CATS[p.cat]+'">'+p.icon+'</span><span class="p-lbl p-'+d+'" style="transform:'+t+'">'+nm+'</span>',iconSize:[0,0]});
+  }
+  POIS.forEach(function(p){
+    var mk=L.marker(p.ll,{icon:poiIcon(p)}).bindTooltip(p.name,{direction:'top'});
+    mk.addTo(infraLayers[p.cat]);
+    poiMarkers.push([mk,p]);
+  });
+
+  var jkLabel=L.marker(b9,{interactive:false,zIndexOffset:500,icon:L.divIcon({className:'lbl',html:'<span class="jk-lbl">Корпус 9 · ориентир</span>',iconSize:[0,0]})});
+  function syncLabels(){
+    var far=map.getZoom()<15;
+    var el=map.getContainer();
+    el.classList.toggle('map-labels-far',far);
+    if(far && mode==='transport'){ if(!map.hasLayer(jkLabel)) jkLabel.addTo(map); }
+    else { if(map.hasLayer(jkLabel)) map.removeLayer(jkLabel); }
+  }
+  map.on('zoomend',syncLabels);
+  map.on('resize',function(){routeMarkers.forEach(function(x){x[0].setIcon(routeIcon(x[1]));});poiMarkers.forEach(function(x){x[0].setIcon(poiIcon(x[1]));});});
+
+  var mode='transport';
+  function setMode(m){
+    mode=m;
+    document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m?'true':'false');});
+    document.getElementById('chips').classList.toggle('on',m==='infra');
+    if(m==='transport'){
+      Object.keys(infraLayers).forEach(function(k){map.removeLayer(infraLayers[k]);});
+      transportLayer.addTo(map);
+      var all=[b9];routeLines.forEach(function(l){all=all.concat(l);});
+      var pad=map.getSize().x<520?34:46;map.fitBounds(L.latLngBounds(all),{paddingTopLeft:[pad,64],paddingBottomRight:[pad,pad]});
+      syncLabels();
+    }else{
+      map.removeLayer(transportLayer);
+      document.querySelectorAll('.chip').forEach(function(ch){if(ch.getAttribute('aria-pressed')==='true')infraLayers[ch.dataset.cat].addTo(map);});
+      map.fitBounds(L.latLngBounds([[55.8385,37.2255],[55.8503,37.2452]]),{paddingTopLeft:[30,30],paddingBottomRight:[30,30]});
+      syncLabels();
+    }
+  }
+  function setBase(b){
+    currentBase=b;
+    document.querySelectorAll('[data-base]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.base===b?'true':'false');});
+    if(b==='sat'){map.removeLayer(scheme);sat.addTo(map);sat.bringToBack();}
+    else{map.removeLayer(sat);scheme.addTo(map);scheme.bringToBack();}
+  }
+  document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode);});});
+  document.querySelectorAll('[data-base]').forEach(function(b){b.addEventListener('click',function(){setBase(b.dataset.base);});});
+  document.querySelectorAll('.chip').forEach(function(ch){ch.addEventListener('click',function(){
+    var on=ch.getAttribute('aria-pressed')==='true';
+    ch.setAttribute('aria-pressed',on?'false':'true');
+    if(on)map.removeLayer(infraLayers[ch.dataset.cat]);else infraLayers[ch.dataset.cat].addTo(map);
+  });});
+  setMode('transport');
+  window.__otradaMap={map:map,setMode:setMode,setBase:setBase,b9:b9};
+})();
+</script>
+</body>
+</html>
